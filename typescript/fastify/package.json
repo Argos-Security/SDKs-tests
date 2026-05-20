@@ -1,0 +1,15 @@
+{
+  "name": "argos-test-fastify",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "tsx index.ts" },
+  "dependencies": {
+    "argos-sdk": "file:../../../argus-ts",
+    "fastify": "^4.28.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.0.0"
+  }
+}

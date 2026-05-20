@@ -1,0 +1,10 @@
+{
+  "name": "argos-test-js-express",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "node index.js" },
+  "dependencies": {
+    "argos-sdk": "file:../../../argus-ts",
+    "express": "^4.21.0"
+  }
+}
