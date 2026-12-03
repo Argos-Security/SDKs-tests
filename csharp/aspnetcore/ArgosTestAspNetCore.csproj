@@ -5,25 +5,17 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>ArgosTestAspNetCore</RootNamespace>
     <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
+
+    <!-- Sibling checkout of the C# SDK. Override with ARGOS_CSHARP_REPO when
+         the repository is not at ../../../argos-CSharp. -->
+    <ArgosCSharpRepo Condition="'$(ARGOS_CSHARP_REPO)' != ''">$(ARGOS_CSHARP_REPO)</ArgosCSharpRepo>
+    <ArgosCSharpRepo Condition="'$(ArgosCSharpRepo)' == ''">$(MSBuildThisFileDirectory)../../../argos-CSharp</ArgosCSharpRepo>
   </PropertyGroup>
 
-  <!--
-    The C# SDK source tree currently fails to compile under the .NET 10 SDK
-    (netstandard2.0 target, System.Range/Index and two object/string overload
-    errors in EventNormalizer).  Until that upstream build is fixed, the demo
-    references the SDK assemblies that are checked into the SDK repository
-    under bin/.  This keeps the integration demo runnable and proves the
-    middleware contract, while the README marks the source-build gap honestly.
-  -->
+  <!-- Build against the real SDK projects, never a compiled DLL snapshot. -->
   <ItemGroup>
-    <Reference Include="Argos">
-      <HintPath>vendor/Argos.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
-    <Reference Include="Argos.AspNetCore">
-      <HintPath>vendor/Argos.AspNetCore.dll</HintPath>
-      <Private>true</Private>
-    </Reference>
+    <ProjectReference Include="$(ArgosCSharpRepo)/src/Argos/Argos.csproj" />
+    <ProjectReference Include="$(ArgosCSharpRepo)/src/Argos.AspNetCore/Argos.AspNetCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

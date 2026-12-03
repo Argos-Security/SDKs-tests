@@ -131,7 +131,3 @@ desktop.ini
 
 # Runner output
 /results/
-
-# C# SDK snapshot used only because the upstream source build is broken.
-!csharp/aspnetcore/vendor/
-!csharp/aspnetcore/vendor/**

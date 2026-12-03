@@ -50,6 +50,15 @@ jobs:
         with:
           path: SDKs-tests
 
+      - name: Validate read-only SDK token
+        env:
+          SDK_READ_TOKEN: ${{ secrets.SDK_READ_TOKEN }}
+        run: |
+          if [ -z "${SDK_READ_TOKEN}" ]; then
+            echo "::error::SDK_READ_TOKEN is not set. Every demo builds against a sibling private SDK checkout; this workflow intentionally fails rather than testing a compiled snapshot."
+            exit 1
+          fi
+
       # One sibling SDK per job. Keeping them conditional avoids cloning all
       # nine private repositories for every row.
       - name: Check out Go SDK
@@ -98,6 +107,14 @@ jobs:
         with:
           repository: Argos-Security/argos-rs
           path: argos-rs
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out C# SDK
+        if: matrix.language == 'C#'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argos-CSharp
+          path: argos-CSharp
           token: ${{ secrets.SDK_READ_TOKEN }}
 
       - name: Check out Dart SDK

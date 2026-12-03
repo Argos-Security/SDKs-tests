@@ -75,7 +75,7 @@ table by hand.
 | Rust | Poem | ✅ verified | smoke + BLOCK | `rust/poem` | SDK middleware: ArgosMiddlewarePo |
 | Rust | Salvo | ✅ verified | smoke + BLOCK | `rust/salvo` | SDK middleware: ArgosHandler |
 | Rust | Loco | ≈️ approximation | smoke + BLOCK | `rust/loco` | Not a real Loco app: exercises the SDK's loco feature, which re-exports the Axum layer. Kept as an approximation, not a Loco framework proof. |
-| C# | ASP.NET Core | ✅ verified | smoke + BLOCK | `csharp/aspnetcore` | SDK middleware: UseArgos. CI runs this demo, but it references a vendored snapshot of the SDK assemblies because the C# SDK source tree does not compile under the .NET 10 SDK (netstandard2.0 + System.Range/Index, EventNormalizer overload errors). See csharp/aspnetcore/vendor/README.md. |
+| C# | ASP.NET Core | ✅ verified | smoke + BLOCK | `csharp/aspnetcore` | SDK middleware: UseArgos. Builds against the sibling argos-CSharp projects via ProjectReference (no DLL snapshot). |
 | C# | ASP.NET Web API (legacy) | 📄 reference-only | not executed | `csharp/aspnet` | Targets .NET Framework / System.Web and IIS; cannot build or run on Linux. Wiring docs only. |
 | C# | Azure Functions | 📄 reference-only | not executed | `csharp/azurefunctions` | Requires Azure Functions Core Tools (`func`) and a Functions host. Wiring docs only. |
 | Dart | Shelf | ✅ verified | smoke + BLOCK | `dart/shelf` | SDK middleware: createShelfMiddleware |
@@ -157,11 +157,12 @@ pass.
 
 The demos link to the sibling SDK repositories by relative path. The GitHub
 workflow checks out this repository as `SDKs-tests/` and the relevant SDK as
-`argus-*`/`argos-*` alongside it. Because those repositories are private, the
-`SDK_READ_TOKEN` Actions secret must be a **read-only** token that can clone
-them. (The C# demo is the exception: it uses the checksummed vendored
-assemblies described above, so no C# SDK checkout is required.) No production
-API key is needed: CI always uses the local mock.
+`argus-*`/`argos-*` alongside it, including `argos-CSharp` for the ASP.NET
+demo. Because those repositories are private, the `SDK_READ_TOKEN` Actions
+secret must be a **read-only** token that can clone them. If the secret is
+missing, the workflow fails with an explicit error rather than falling back to
+a compiled snapshot. No production API key is needed: CI always uses the local
+mock.
 
 ---
 
@@ -177,9 +178,10 @@ Initial audit of the previous matrix against the demos and the SDK READMEs:
   Laravel, PHP Symfony, Java Spring, Ruby Rails, Dart Shelf, Dart Alfred,
   Rust actix/axum (plus the existing Rust extras) — all added.
 * **Broken demos:** Go demos referenced the old `gitlab.com` module path; the
-  C# demo referenced `argos-c#` instead of `argos-CSharp`; Laravel had no
-  storage directories and no CSRF-exempt API routes; Next had an export/path
-  error; Dart had no server entry points; Java had no application at all.
+  C# demo referenced the wrong SDK path and is now a `ProjectReference` to
+  `argos-CSharp`; Laravel had no storage directories and no CSRF-exempt API
+  routes; Next had an export/path error; Dart had no server entry points; Java
+  had no application at all.
 * **Rows that claimed more than CI ran:** the old README marked hand-verified
   rows without a reproducible runner. They are now driven by the same runner
   and CI matrix as everything else, or downgraded to build-only/reference-only.
@@ -197,7 +199,6 @@ These are the rows that are **not** fully request-level verified, and why:
 |---|---|---|
 | TypeScript / Next.js | build-only | Next.js middleware runs on the Edge runtime. The SDK's Next adapter intentionally sends `body: ''` (Edge cannot reliably read a body), so an XSS body cannot reach the verdict engine. CI proves the full App Router project builds; it does not claim request-level body blocking. |
 | Rust / Loco | approximation | There is no Loco CLI scaffold here. The SDK's `loco` feature is a re-export of the Axum layer, so this demo proves that layer, not Loco's own request pipeline. |
-| C# / ASP.NET Core | verified (vendored assembly) | The integration runs and blocks correctly, but the C# SDK source tree currently fails to compile under the .NET 10 SDK (`netstandard2.0` + `System.Range`/`Index` and two `EventNormalizer` overload errors). The demo references a checksummed snapshot of the SDK assemblies in `csharp/aspnetcore/vendor/` so CI still exercises the integration; the source-build gap is tracked upstream, not hidden. |
 | PHP / Symfony | verified (adapter) | The PHP SDK ships native Laravel/WordPress/PlainPHP middleware but **no Symfony subscriber**. This demo contains the thin `kernel.request` adapter (`php/symfony/src/ArgosSubscriber.php`) that a Symfony app needs. It is not native SDK middleware. |
 | PHP / WordPress | reference-only | Requires a WordPress install (PHP + MySQL) and the WP drop-in. Not provisioned. |
 | Ruby / Hanami | reference-only | Requires a full `hanami new` application and the Hanami CLI. Wiring snippet only. |

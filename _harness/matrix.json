@@ -462,7 +462,7 @@
       "port": 18171,
       "build": "dotnet build -c Release --nologo",
       "start": "dotnet run -c Release --no-build",
-      "notes": "SDK middleware: UseArgos. CI runs this demo, but it references a vendored snapshot of the SDK assemblies because the C# SDK source tree does not compile under the .NET 10 SDK (netstandard2.0 + System.Range/Index, EventNormalizer overload errors). See csharp/aspnetcore/vendor/README.md."
+      "notes": "SDK middleware: UseArgos. Builds against the sibling argos-CSharp projects via ProjectReference (no DLL snapshot)."
     },
     {
       "id": "cs-aspnet",
