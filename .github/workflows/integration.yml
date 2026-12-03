@@ -177,7 +177,7 @@ jobs:
           path: SDKs-tests
 
       - name: Download every demo result
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: result-*
           path: results
