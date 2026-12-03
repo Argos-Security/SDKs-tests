@@ -27,7 +27,7 @@ jobs:
     outputs:
       matrix: ${{ steps.set.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: SDKs-tests
       - name: Validate matrix and README
@@ -49,7 +49,7 @@ jobs:
       matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
     steps:
       - name: Check out this repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: SDKs-tests
 
@@ -65,7 +65,7 @@ jobs:
       # Exactly one SDK per row, next to SDKs-tests/ so the demo's
       # `../../../<sdk_path>` dependency resolves without per-language scripts.
       - name: Check out ${{ matrix.sdk_repo }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ matrix.sdk_repo }}
           path: ${{ matrix.sdk_path }}
@@ -172,7 +172,7 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: SDKs-tests
 
