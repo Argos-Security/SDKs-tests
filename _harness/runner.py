@@ -380,9 +380,15 @@ def prepare_sdk(row: dict[str, Any], defaults: dict[str, Any], log_dir: Path) ->
     what a real consumer gets from the published package.
     """
     sdk_dir = (ROOT.parent / row["sdk_path"]).resolve()
+    if not sdk_dir.is_dir():
+        return False, (
+            f"SDK checkout is missing: {sdk_dir}; clone {row['sdk_repo']} to "
+            f"{row['sdk_path']} next to this repository (CI does this from the "
+            "SDK_READ_TOKEN secret)"
+        )
     if row["language"] in ("TypeScript", "JavaScript"):
         if not (sdk_dir / "package.json").is_file():
-            return False, f"SDK checkout is missing: {sdk_dir}"
+            return False, f"SDK checkout is missing a package.json: {sdk_dir}"
         if (sdk_dir / "node_modules").is_dir():
             return True, ""
         command = "npm ci --omit=dev --no-audit --no-fund"
