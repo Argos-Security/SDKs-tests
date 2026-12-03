@@ -189,6 +189,26 @@ def mock_stats() -> dict[str, Any]:
     return body if isinstance(body, dict) else {}
 
 
+def wait_for_traffic(row: dict[str, Any], timeout: float = 10.0) -> dict[str, Any]:
+    """Wait for asynchronous ingestion to reach the expected counts.
+
+    Some SDKs queue events and flush them on a background thread. Reading the
+    mock counters immediately after the HTTP response races that flush: the
+    block verdict is synchronous, but the ingest count is not. Poll a bounded
+    interval instead of treating an in-flight batch as a missing integration.
+    """
+    deadline = time.time() + timeout
+    stats = mock_stats()
+    while time.time() < deadline:
+        ingests = int(stats.get("ingests", 0))
+        blocks = int(stats.get("blocks", 0))
+        if ingests >= 3 and (row.get("mode") != "full" or blocks >= 1):
+            break
+        time.sleep(0.25)
+        stats = mock_stats()
+    return stats
+
+
 def wait_ready(port: int, path: str, timeout: float, proc: subprocess.Popen[bytes]) -> bool:
     deadline = time.time() + timeout
     while time.time() < deadline:
