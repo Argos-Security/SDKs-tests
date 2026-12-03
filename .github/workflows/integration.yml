@@ -93,7 +93,7 @@ jobs:
         if: matrix.language == 'TypeScript' || matrix.language == 'JavaScript'
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '26'
 
       - name: Set up Python
         if: matrix.language == 'Python'
