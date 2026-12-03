@@ -1,38 +1,21 @@
-# Laravel — wiring example
+# Laravel — native Argos middleware
 
-Laravel needs a full `laravel/laravel` skeleton (`artisan`, `app/`, `config/`,
-`routes/`, etc.). The two files in this folder show exactly what you'd add
-to an existing Laravel app:
+A minimal Laravel 12 application. The Argos service provider is auto-discovered
+from the path repository, and `bootstrap/app.php` prepends
+`Argos\Middleware\Laravel\ArgosMiddleware` to the global stack.
 
-## 1. `app/Http/Kernel.php`
-
-```php
-protected $middleware = [
-    // Argos must run FIRST — before TrustHosts, etc.
-    \Argos\Middleware\Laravel\ArgosMiddleware::class,
-    \App\Http\Middleware\TrustHosts::class,
-    // ... your other middleware
-];
-```
-
-## 2. `config/services.php` (or `.env`)
-
-```php
-'argos' => [
-    'api_key' => env('ARGOS_API_KEY'),
-    'mode'    => 'sync',
-],
-```
-
-## To verify against a real Laravel app
+Run by hand:
 
 ```bash
-composer create-project laravel/laravel my-app
-cd my-app
-composer require argos-sdk/argos-php
-# add the middleware to Kernel.php above
-php artisan serve
+composer install
+PORT=18142 \
+ARGOS_API_KEY=argos_test_key_local \
+ARGOS_BASE_URL=http://127.0.0.1:19700 \
+SESSION_DRIVER=file CACHE_STORE=file QUEUE_CONNECTION=sync \
+APP_KEY='base64:MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=' \
+php artisan serve --host=127.0.0.1 --port=$PORT
 ```
 
-The smoke routes (`GET /`, `GET /api/todos`, `POST /api/todos`) work the same
-way as the other test apps once you wire two simple routes in `routes/web.php`.
+Routes: `GET /`, `GET /api/todos`, `POST /api/todos` (in `routes/web.php` and
+`routes/api.php`). CI additionally asserts that an XSS body receives
+`403 + X-Argos-Verdict`.

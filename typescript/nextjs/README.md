@@ -1,18 +1,20 @@
-# Next.js — build-only test
+# Next.js — build-only proof
 
-Next.js requires a full project scaffold (`pages/` or `app/`, `next.config.js`,
-`package.json` with `next` script) to actually boot. We've already verified
-the SDK's Next.js middleware **compiles** in the parent SDK's own test suite.
+This is a complete Next.js App Router project (not just a middleware snippet).
+CI runs `next build`; it does **not** start the server or assert request
+blocking.
 
-The file `middleware.ts` shows the **exact wiring** you'd put in your own
-Next.js project at the project root. Copy it into your app, add
-`argos-sdk` as a dependency, and Next.js will pick it up automatically.
+Why not full verification: Next.js middleware runs on the Edge runtime. The
+SDK's Next adapter intentionally sends an empty body (`body: ''`) because Edge
+middleware cannot reliably read a request body. An XSS payload delivered in a
+`POST /api/todos` body therefore cannot reach the verdict engine through this
+middleware. The route handlers still work, and the middleware wiring compiles,
+but claiming "verified BLOCK" here would be false advertising.
 
-To verify the import surface compiles:
+To run by hand:
 
 ```bash
-cd <your-next-project>
-npm install argos-sdk
-cp middleware.ts ./middleware.ts
-npx tsc --noEmit middleware.ts
+npm install
+npm run build
+npm run start -- -p 18114
 ```
