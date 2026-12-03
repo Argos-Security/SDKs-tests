@@ -1,3 +1,11 @@
+> **Historical log only (superseded).**
+>
+> This document records a previous manual session against the live production
+> gateway. It is kept for history and is **not** the current test contract.
+> The current contract is the generated coverage matrix in
+> [`README.md`](README.md) and the CI summary job, which fail if any listed
+> row was not executed. Do not cite the counts below as current coverage.
+
 # Argos SDK — Cross-Language Verification Report
 
 > **Run date:** 2026-05-19 (final session, after backend `/api/v1/me` fix)

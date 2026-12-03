@@ -1,0 +1,229 @@
+name: SDK integration demos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdk-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+# The demos link to the sibling SDK repositories by relative path. The
+# `SDK_READ_TOKEN` secret must be a read-only token that can clone those private
+# repositories. If it is absent, the cross-repo checkout step fails loudly.
+jobs:
+  matrix:
+    name: Build demo matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: SDKs-tests
+      - name: Validate matrix and README
+        working-directory: SDKs-tests
+        run: python3 _harness/check_matrix.py --check
+      - id: set
+        name: Emit GitHub Actions matrix from matrix.json
+        working-directory: SDKs-tests
+        run: |
+          echo "matrix=$(python3 _harness/check_matrix.py --gh-matrix)" >> "$GITHUB_OUTPUT"
+
+  demo:
+    name: ${{ matrix.id }} (${{ matrix.language }} / ${{ matrix.framework }})
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+        with:
+          path: SDKs-tests
+
+      # One sibling SDK per job. Keeping them conditional avoids cloning all
+      # nine private repositories for every row.
+      - name: Check out Go SDK
+        if: matrix.language == 'Go'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argus-go
+          path: argus-go
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out Python SDK
+        if: matrix.language == 'Python'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argus-py
+          path: argus-py
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out TypeScript SDK
+        if: matrix.language == 'TypeScript' || matrix.language == 'JavaScript'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argus-ts
+          path: argus-ts
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out PHP SDK
+        if: matrix.language == 'PHP'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argus-php
+          path: argus-php
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out Ruby SDK
+        if: matrix.language == 'Ruby'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argos-ruby
+          path: argos-ruby
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out Rust SDK
+        if: matrix.language == 'Rust'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argos-rs
+          path: argos-rs
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out C# SDK
+        if: matrix.language == 'C#'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argos-CSharp
+          path: argos-CSharp
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out Dart SDK
+        if: matrix.language == 'Dart'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argos-dart
+          path: argos-dart
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Check out Java SDK
+        if: matrix.language == 'Java'
+        uses: actions/checkout@v4
+        with:
+          repository: Argos-Security/argos-java
+          path: argos-java
+          token: ${{ secrets.SDK_READ_TOKEN }}
+
+      - name: Set up Go
+        if: matrix.language == 'Go'
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache-dependency-path: SDKs-tests/go/**/go.sum
+
+      - name: Set up Node.js
+        if: matrix.language == 'TypeScript' || matrix.language == 'JavaScript'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Python
+        if: matrix.language == 'Python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up PHP
+        if: matrix.language == 'PHP'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+          extensions: curl, json, sqlite3, mbstring, xml
+
+      - name: Set up Ruby
+        if: matrix.language == 'Ruby'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - name: Set up Rust
+        if: matrix.language == 'Rust'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        if: matrix.language == 'Rust'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: SDKs-tests/rust
+
+      - name: Set up .NET
+        if: matrix.language == 'C#'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Set up Dart
+        if: matrix.language == 'Dart'
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Set up Java
+        if: matrix.language == 'Java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Run demo
+        working-directory: SDKs-tests
+        env:
+          CI: 'true'
+          NO_COLOR: '1'
+        run: |
+          python3 _harness/runner.py \
+            --only "${{ matrix.id }}" \
+            --results-dir results
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.id }}
+          path: SDKs-tests/results/${{ matrix.id }}.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  summary:
+    name: Coverage summary (fails if a row did not execute)
+    needs: [matrix, demo]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: SDKs-tests
+
+      - name: Download every demo result
+        uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          path: results
+          merge-multiple: true
+
+      - name: Assert every CI row executed and passed
+        working-directory: SDKs-tests
+        env:
+          DEMO_RESULT: ${{ needs.demo.result }}
+        run: python3 _harness/check_ci.py --results-dir ../results
