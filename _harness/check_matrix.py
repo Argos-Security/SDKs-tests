@@ -97,6 +97,28 @@ def validate(matrix: dict) -> list[str]:
         if not row.get("expected_framework"):
             errors.append(f"{rid}: missing expected_framework")
 
+        # Every demo resolves its SDK through a relative path into a sibling
+        # checkout, so each row must declare which repository CI has to clone
+        # and where it has to place it.
+        if not row.get("sdk_repo"):
+            errors.append(f"{rid}: missing sdk_repo")
+        if not row.get("sdk_path"):
+            errors.append(f"{rid}: missing sdk_path")
+        elif "/" in row["sdk_path"] or row["sdk_path"].startswith("."):
+            errors.append(f"{rid}: sdk_path must be a top-level directory name")
+
+    sdk_paths: dict[str, str] = {}
+    for row in rows:
+        repo = row.get("sdk_repo")
+        path = row.get("sdk_path")
+        if not repo or not path:
+            continue
+        previous = sdk_paths.setdefault(path, repo)
+        if previous != repo:
+            errors.append(
+                f"{row.get('id')}: sdk_path {path!r} is already used for {previous}"
+            )
+
     return errors
 
 
@@ -140,6 +162,8 @@ def gh_matrix(matrix: dict) -> dict:
             "framework": row["framework"],
             "status": row["status"],
             "mode": row["mode"],
+            "sdk_repo": row["sdk_repo"],
+            "sdk_path": row["sdk_path"],
         }
         for row in matrix["rows"]
         if row.get("ci")
