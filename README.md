@@ -153,6 +153,14 @@ the whole process group afterwards, and waits for the port to be released.
 That keeps runs deterministic and stops a stale server from producing a false
 pass.
 
+### CI prerequisites
+
+The demos link to the sibling SDK repositories by relative path. The GitHub
+workflow checks out this repository as `SDKs-tests/` and the relevant SDK as
+`argus-*`/`argos-*` alongside it. Because those repositories are private, the
+`SDK_READ_TOKEN` Actions secret must be a **read-only** token that can clone
+them. No production API key is needed: CI always uses the local mock.
+
 ---
 
 ## Audit: gaps found and fixed
