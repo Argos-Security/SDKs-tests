@@ -4,3 +4,5 @@ gem "roda"
 gem "puma"
 gem "rackup", "~> 2"
 gem "argos_sdk", path: "../../../argos-ruby"
+
+gem "erb"

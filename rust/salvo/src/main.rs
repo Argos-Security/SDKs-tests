@@ -50,7 +50,9 @@ async fn create(req: &mut Request, res: &mut Response) {
 async fn main() {
     let api_key = std::env::var("ARGOS_API_KEY")
         .unwrap_or_else(|_| "argus_env_f52569707c0778c53a85203022e59a95".into());
-    let client = ArgosClient::new(ArgosConfig::new(api_key)).await.unwrap();
+    let base_url = std::env::var("ARGOS_BASE_URL")
+        .unwrap_or_else(|_| "https://api.argossecops.com".into());
+    let client = ArgosClient::new(ArgosConfig::new(api_key).base_url(base_url)).await.unwrap();
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(18608);
 
     let router = Router::with_hoop(ArgosHandler::new(client))

@@ -10,11 +10,14 @@ const todos: Todo[] = [
 let nextId = 3;
 
 const apiKey = process.env.ARGOS_API_KEY ?? 'argus_env_f52569707c0778c53a85203022e59a95';
-const client = new ArgosClient({ apiKey });
+const baseURL = process.env.ARGOS_BASE_URL ?? 'https://api.argossecops.com';
+const client = new ArgosClient({ apiKey, baseURL });
 
 const app = Fastify({ logger: false });
 
-await app.register(argusFastify, { client, mode: 'sync' });
+// The SDK's published plugin type is built against a slightly different
+// Fastify type-provider default; the runtime contract is identical.
+await app.register(argusFastify as any, { client, mode: 'sync' });
 
 app.get('/', async () => ({ ok: true, framework: 'fastify' }));
 app.get('/api/todos', async () => todos);

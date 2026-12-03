@@ -11,7 +11,8 @@ var apiKey = System.Environment.GetEnvironmentVariable("ARGOS_API_KEY")
 builder.Services.AddArgos(o =>
 {
     o.ApiKey  = apiKey;
-    o.BaseUrl = "https://api.argossecops.com";
+    o.BaseUrl = System.Environment.GetEnvironmentVariable("ARGOS_BASE_URL")
+                ?? "https://api.argossecops.com";
 });
 
 var app = builder.Build();

@@ -5,7 +5,7 @@
   "scripts": { "start": "tsx index.ts" },
   "dependencies": {
     "argos-sdk": "file:../../../argus-ts",
-    "fastify": "^4.28.0"
+    "fastify": "^5.8.2"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",

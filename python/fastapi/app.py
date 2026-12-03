@@ -12,7 +12,8 @@ from argos.middleware.base import MiddlewareConfig
 
 API_KEY = os.environ.get("ARGOS_API_KEY", "argus_env_f52569707c0778c53a85203022e59a95")
 
-client = create_client(api_key=API_KEY)
+BASE_URL = os.environ.get("ARGOS_BASE_URL", "https://api.argossecops.com")
+client = create_client(api_key=API_KEY, base_url=BASE_URL)
 app = FastAPI()
 app.add_middleware(FastAPIMiddleware, client=client, config=MiddlewareConfig(mode="sync"))
 

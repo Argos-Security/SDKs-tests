@@ -33,7 +33,9 @@ async fn create(s: web::Data<State>, body: web::Json<CreateTodo>) -> impl Respon
 async fn main() -> std::io::Result<()> {
     let api_key = std::env::var("ARGOS_API_KEY")
         .unwrap_or_else(|_| "argus_env_f52569707c0778c53a85203022e59a95".into());
-    let client = ArgosClient::new(ArgosConfig::new(api_key)).await
+    let base_url = std::env::var("ARGOS_BASE_URL")
+        .unwrap_or_else(|_| "https://api.argossecops.com".into());
+    let client = ArgosClient::new(ArgosConfig::new(api_key).base_url(base_url)).await
         .expect("argos client");
     let mw = MiddlewareConfig::new().mode(Mode::Sync).check_blocklist(false);
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(18601);

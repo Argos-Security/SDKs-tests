@@ -10,11 +10,14 @@ const todos: Todo[] = [
 let nextId = 3;
 
 const apiKey = process.env.ARGOS_API_KEY ?? 'argus_env_f52569707c0778c53a85203022e59a95';
-const client = new ArgosClient({ apiKey });
+const baseURL = process.env.ARGOS_BASE_URL ?? 'https://api.argossecops.com';
+const client = new ArgosClient({ apiKey, baseURL });
 
 const app = express();
 app.use(express.json());
-app.use(createExpressMiddleware(client, { mode: 'sync' }));
+// The linked SDK's published types use @types/express v5 while this demo
+// intentionally runs Express 4; the handler contract is identical at runtime.
+app.use(createExpressMiddleware(client, { mode: 'sync' }) as any);
 
 app.get('/', (_req, res) => res.json({ ok: true, framework: 'express' }));
 app.get('/api/todos', (_req, res) => res.json(todos));

@@ -1,13 +1,32 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>ArgosTestAspNetCore</RootNamespace>
+    <AllowMissingPrunePackageData>true</AllowMissingPrunePackageData>
   </PropertyGroup>
 
+  <!--
+    The C# SDK source tree currently fails to compile under the .NET 10 SDK
+    (netstandard2.0 target, System.Range/Index and two object/string overload
+    errors in EventNormalizer).  Until that upstream build is fixed, the demo
+    references the SDK assemblies that are checked into the SDK repository
+    under bin/.  This keeps the integration demo runnable and proves the
+    middleware contract, while the README marks the source-build gap honestly.
+  -->
   <ItemGroup>
-    <ProjectReference Include="../../../argos-c#/src/Argos/Argos.csproj" />
-    <ProjectReference Include="../../../argos-c#/src/Argos.AspNetCore/Argos.AspNetCore.csproj" />
+    <Reference Include="Argos">
+      <HintPath>../../../argos-CSharp/src/Argos/bin/Debug/netstandard2.0/Argos.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Argos.AspNetCore">
+      <HintPath>../../../argos-CSharp/src/Argos.AspNetCore/bin/Debug/net8.0/Argos.AspNetCore.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
   </ItemGroup>
 </Project>

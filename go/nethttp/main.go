@@ -7,8 +7,8 @@ import (
 	"os"
 	"sync"
 
-	"gitlab.com/argossecops/argos-go/argos"
-	"gitlab.com/argossecops/argos-go/middleware"
+	"github.com/Argos-Security/argus-go/argos"
+	"github.com/Argos-Security/argus-go/middleware"
 )
 
 type Todo struct {
@@ -37,7 +37,11 @@ func main() {
 	if apiKey == "" {
 		apiKey = "argus_env_f52569707c0778c53a85203022e59a95"
 	}
-	client, err := argos.NewClient(apiKey)
+	opts := []argos.Option{}
+	if base := os.Getenv("ARGOS_BASE_URL"); base != "" {
+		opts = append(opts, argos.WithBaseURL(base))
+	}
+	client, err := argos.NewClient(apiKey, opts...)
 	if err != nil {
 		log.Fatalf("argos: %v", err)
 	}

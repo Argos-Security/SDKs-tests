@@ -4,6 +4,7 @@ require "argos"
 
 config = Argos::Config.new
 config.api_key = ENV.fetch("ARGOS_API_KEY", "argus_env_f52569707c0778c53a85203022e59a95")
+config.base_url = ENV.fetch("ARGOS_BASE_URL", "https://api.argossecops.com")
 ARGOS = Argos::Client.new(config)
 
 TODOS = [

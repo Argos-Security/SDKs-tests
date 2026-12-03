@@ -1,2 +1,2 @@
-argos-python
+-e ../../../argus-py
 flask

@@ -3,8 +3,8 @@ module argos-test/gin
 go 1.25
 
 require (
+	github.com/Argos-Security/argus-go v0.0.0
 	github.com/gin-gonic/gin v1.10.0
-	gitlab.com/argossecops/argos-go v0.0.0
 )
 
 require (
@@ -61,4 +61,4 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace gitlab.com/argossecops/argos-go => ../../../argus-go
+replace github.com/Argos-Security/argus-go => ../../../argus-go
