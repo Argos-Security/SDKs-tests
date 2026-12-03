@@ -152,16 +152,17 @@ jobs:
         run: |
           python3 _harness/runner.py \
             --only "${{ matrix.id }}" \
-            --results-dir results
+            --results-dir results \
+            --log-dir results/logs
 
       - name: Upload result
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: result-${{ matrix.id }}
-          path: |
-            SDKs-tests/results/
-            /tmp/argos-sdk-tests/
+          # One root keeps the downloaded layout stable: <id>.json at the top
+          # level and the runner logs under logs/.
+          path: SDKs-tests/results/
           if-no-files-found: warn
           retention-days: 7
 

@@ -155,14 +155,34 @@ pass.
 
 ### CI prerequisites
 
-The demos link to the sibling SDK repositories by relative path. The GitHub
-workflow checks out this repository as `SDKs-tests/` and the relevant SDK as
-`argus-*`/`argos-*` alongside it, including `argos-CSharp` for the ASP.NET
-demo. Because those repositories are private, the `SDK_READ_TOKEN` Actions
-secret must be a **read-only** token that can clone them. If the secret is
-missing, the workflow fails with an explicit error rather than falling back to
-a compiled snapshot. No production API key is needed: CI always uses the local
-mock.
+The demos link to the sibling SDK repositories by relative path. Every row in
+`_harness/matrix.json` therefore declares `sdk_repo` (the private repository)
+and `sdk_path` (the directory it must occupy next to `SDKs-tests/`); the
+workflow clones exactly that one repository per job, ahead of the toolchain
+setup, and asserts the checkout exists. Adding a row without those fields
+fails `_harness/check_matrix.py`.
+
+Because the SDK repositories are private, the `SDK_READ_TOKEN` Actions secret
+must be a **read-only** token that can clone them. If the secret is missing,
+the workflow fails with an explicit error rather than falling back to a
+compiled snapshot.
+
+A row is also responsible for the SDK build prerequisites:
+
+* **Node (TypeScript/JavaScript):** `npm install` links `file:../../../argus-ts`
+  as a symlink, and npm does not install dependencies for a linked package.
+  The runner runs `npm ci --omit=dev` in the SDK checkout first, because
+  `dist/` imports `ajv` and `fastify-plugin`. This is the same step the SDK's
+  own CI uses and matches what a published consumer receives.
+* **C#:** the ASP.NET demo uses `ProjectReference` entries into
+  `argos-CSharp`, so `dotnet build` compiles the SDK sources as part of the
+  demo build.
+* **Python/PHP/Ruby/Rust/Dart/Java:** the demo's own install command resolves
+  the SDK from the sibling checkout (editable install, Composer path
+  repository, Bundler path gem, Cargo path dependency, pub path dependency,
+  and Gradle included build respectively).
+
+No production API key is needed: CI always uses the local mock.
 
 ---
 
