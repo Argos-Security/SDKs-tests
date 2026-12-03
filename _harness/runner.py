@@ -249,6 +249,14 @@ def _terminate(proc: subprocess.Popen[bytes]) -> None:
             pass
 
 
+def _tail(path: Path, limit: int = 4000) -> str:
+    try:
+        data = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return "(no log file)"
+    return data[-limit:]
+
+
 def run_command(
     command: str,
     cwd: Path,
@@ -361,6 +369,35 @@ def assert_sdk_traffic(result: Result, row: dict[str, Any], stats: dict[str, Any
 
 # ─── main per-row flow ──────────────────────────────────────────────────
 
+def prepare_sdk(row: dict[str, Any], defaults: dict[str, Any], log_dir: Path) -> tuple[bool, str]:
+    """Install anything the demo needs from its SDK checkout before building.
+
+    Node demos depend on the SDK through ``file:../../../argus-ts``, which npm
+    installs as a symlink. A linked package does not get its own dependencies,
+    yet ``argus-ts/dist`` imports ``ajv`` and ``fastify-plugin``, so a clean
+    checkout dies with ERR_MODULE_NOT_FOUND unless the SDK's production
+    dependencies are present. This is exactly what the SDK's own CI does, and
+    what a real consumer gets from the published package.
+    """
+    sdk_dir = (ROOT.parent / row["sdk_path"]).resolve()
+    if row["language"] in ("TypeScript", "JavaScript"):
+        if not (sdk_dir / "package.json").is_file():
+            return False, f"SDK checkout is missing: {sdk_dir}"
+        if (sdk_dir / "node_modules").is_dir():
+            return True, ""
+        command = "npm ci --omit=dev --no-audit --no-fund"
+        if not (sdk_dir / "package-lock.json").is_file():
+            command = "npm install --omit=dev --no-audit --no-fund"
+        return run_command(
+            command,
+            sdk_dir,
+            row_env(row, defaults),
+            timeout=600,
+            log_path=log_dir / f"{row['id']}.sdk.log",
+        )
+    return True, ""
+
+
 def run_row(row: dict[str, Any], defaults: dict[str, Any], skip_build: bool, log_dir: Path) -> Result:
     result = Result(
         id=row["id"],
@@ -388,6 +425,10 @@ def run_row(row: dict[str, Any], defaults: dict[str, Any], skip_build: bool, log
             return result
 
         if not skip_build and row.get("build"):
+            sdk_ok, sdk_err = prepare_sdk(row, defaults, log_dir)
+            if not result.add("SDK prerequisites installed", sdk_ok, sdk_err):
+                result.error = sdk_err
+                return result
             ok, err = run_command(
                 row["build"], cwd, env,
                 timeout=float(defaults.get("build_timeout_secs", 900)),
@@ -434,7 +475,7 @@ def run_row(row: dict[str, Any], defaults: dict[str, Any], skip_build: bool, log
             proc,
         )
         if not result.add("demo starts and answers health check", ready,
-                          "see " + str(log_path)):
+                          _tail(log_path)):
             result.error = f"did not become ready on port {row['port']}"
             return result
 
@@ -547,7 +588,8 @@ def main(argv: list[str] | None = None) -> int:
         for check in result.checks:
             print(f"         {'✓' if check.ok else '✗'} {check.name}")
             if not check.ok and check.detail:
-                print(f"           {check.detail.splitlines()[0][:400]}")
+                for line in check.detail.splitlines()[-25:]:
+                    print(f"           {line[:400]}")
         if result.error and not result.ok:
             print(f"         ! {result.error.splitlines()[0][:400]}")
         if results_dir:
