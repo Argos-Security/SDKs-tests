@@ -272,3 +272,7 @@ commands CI uses are in `_harness/matrix.json`.
 kept for history only; its numbers were produced against the live production
 gateway and are **not** the current contract. The current contract is the
 generated matrix above plus the CI summary check.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Copyright (C) 2026 Argos-Security <@argossecops.com>.
