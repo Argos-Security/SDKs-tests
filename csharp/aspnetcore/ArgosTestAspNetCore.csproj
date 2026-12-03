@@ -17,11 +17,11 @@
   -->
   <ItemGroup>
     <Reference Include="Argos">
-      <HintPath>../../../argos-CSharp/src/Argos/bin/Debug/netstandard2.0/Argos.dll</HintPath>
+      <HintPath>vendor/Argos.dll</HintPath>
       <Private>true</Private>
     </Reference>
     <Reference Include="Argos.AspNetCore">
-      <HintPath>../../../argos-CSharp/src/Argos.AspNetCore/bin/Debug/net8.0/Argos.AspNetCore.dll</HintPath>
+      <HintPath>vendor/Argos.AspNetCore.dll</HintPath>
       <Private>true</Private>
     </Reference>
   </ItemGroup>

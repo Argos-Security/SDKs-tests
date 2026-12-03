@@ -100,14 +100,6 @@ jobs:
           path: argos-rs
           token: ${{ secrets.SDK_READ_TOKEN }}
 
-      - name: Check out C# SDK
-        if: matrix.language == 'C#'
-        uses: actions/checkout@v4
-        with:
-          repository: Argos-Security/argos-CSharp
-          path: argos-CSharp
-          token: ${{ secrets.SDK_READ_TOKEN }}
-
       - name: Check out Dart SDK
         if: matrix.language == 'Dart'
         uses: actions/checkout@v4
