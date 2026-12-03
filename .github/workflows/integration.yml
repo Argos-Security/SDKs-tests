@@ -157,7 +157,7 @@ jobs:
 
       - name: Upload result
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: result-${{ matrix.id }}
           # One root keeps the downloaded layout stable: <id>.json at the top
